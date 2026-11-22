@@ -240,6 +240,9 @@
       line-height: 1.02;
       /* No wrapping: if it doesn't fit, JS will shrink the font size */
       white-space: nowrap;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
       word-break: normal;
       overflow: visible;
     }
@@ -436,7 +439,7 @@
 
     // Roles classification for overlay theming
     // Санта играет за красных → относится к красной команде (как мирные)
-    const RED_ROLES = new Set(["мирный","комиссар","врач","журналист","маньяк","камикадзе","санта"]);
+    const RED_ROLES = new Set(["мирный","комиссар","врач","журналист","маньяк","камикадзе","санта","телохранитель","бронежилет"]);
     const BLACK_ROLES = new Set(["дон","путана","мафия","шантажист"]);
 
     function roleTeam(roleName) {
@@ -460,6 +463,16 @@
       overlay.classList.toggle("theme-black", team !== "red");
       document.body.classList.toggle("theme-red", team === "red");
       document.body.classList.toggle("theme-black", team !== "red");
+    }
+    // Длинные названия ролей показываем в две строки (каждая строка — без переноса, шрифт подгоняется)
+    const SPLIT_ROLES = { "телохранитель": ["Тело", "хранитель"] };
+    function setRoleText(role) {
+      const parts = SPLIT_ROLES[String(role || "").trim().toLowerCase()];
+      if (parts) {
+        sheetRole.innerHTML = parts.map(escapeHtml).join("<br>");
+      } else {
+        sheetRole.textContent = role;
+      }
     }
     // Shrink role font size until it fits on one line (no wrapping).
     function fitRoleText() {
@@ -563,7 +576,7 @@
 
     function setSheet(p, noteText = "") {
       sheetSeat.textContent = String(p.seat);
-      sheetRole.textContent = p.role || "—";
+      setRoleText(p.role || "—");
       applyTeamTheme(p.role);
       footerNote.textContent = noteText;
       // Fit after DOM updates

@@ -4503,7 +4503,8 @@ finalizeNight:function(n){
     if(guardP2 && !isHooked(guardP2)){
       var gSelf = guardP2.playerId||('seat'+guardP2.seat);
       var availGuard = aliveTargets(gSelf).filter(function(K){ return K!==prevGuard; }).length;
-      if(availGuard>=1 && marks.guard!==1) missing.push('Телохранитель (охрана)');
+      // Телохранитель может пропустить ход — охрана необязательна
+      if(marks.guard>1) missing.push('Телохранитель (охрана — только один игрок)');
     }
   }catch(_g){}
   if(doctorP && !isHooked(doctorP)){
