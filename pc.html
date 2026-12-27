@@ -4801,14 +4801,17 @@ finalize:function(){
     cg.grid[target.playerId||('seat'+target.seat)].nights.forEach(function(st, _i){ var _alive=aliveCountAtNightStart(_i+1); if(st.hook && active) add(scores, playersByRole('Путана'), P.hookSuccess*_alive); });
   });
   cg.players.forEach(function(target){
-    var isBlack = target.team==='black';
+    // Гринч для проверок выглядит мирным (красным) — найти его может только Санта
+    var isBlack = target.team==='black' && target.role!=='Гринч';
     cg.grid[target.playerId||('seat'+target.seat)].nights.forEach(function(st, _i){ var _alive=aliveCountAtNightStart(_i+1); if(st.sheriff && isBlack) add(scores, playersByRole('Комиссар'), P.sheriffFindBlack*_alive); });
   });
   for(var n=0;n<8;n++){
     var marks = cg.players.filter(function(p){ return cg.grid[p.playerId||('seat'+p.seat)].nights[n].journalist; });
     if(marks.length>=2){
-      var hasRed = marks.some(function(m){return m.team==='red'});
-      var hasBlack = marks.some(function(m){return m.team==='black'});
+      // Гринч для проверок выглядит мирным (красным)
+      var _jTeam = function(m){ return (m.role==='Гринч') ? 'red' : m.team; };
+      var hasRed = marks.some(function(m){return _jTeam(m)==='red'});
+      var hasBlack = marks.some(function(m){return _jTeam(m)==='black'});
       if(hasRed && hasBlack){ var _alive=aliveCountAtNightStart(n+1); add(scores, playersByRole('Журналист'), P.journalistDifferent*_alive); }
     }
     var blackmailed = cg.players.filter(function(p){ return cg.grid[p.playerId||('seat'+p.seat)].nights[n].blackmail; });

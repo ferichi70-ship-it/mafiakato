@@ -3026,7 +3026,8 @@ if (currentNight.putanaTarget) {
 
       const ACTIVE_HOOK_ROLES = new Set(["don", "mafia", "grinch", "putana", "shant", "santa", "komissar", "doctor", "journalist", "bodyguard"]);
 
-      const journalistTeams = (currentNight.journalistTargets || []).map(s => teamForRoleId(getRoleIdBySeatSafe(s)));
+      // Гринч для проверок выглядит мирным (красным) — найти его может только Санта
+      const journalistTeams = (currentNight.journalistTargets || []).map(s => { const r = getRoleIdBySeatSafe(s); return r === "grinch" ? "red" : teamForRoleId(r); });
       const journalistDifferent = journalistTeams.length === 2 && journalistTeams[0] !== journalistTeams[1];
 
       const doctorSavedShot = !!(
